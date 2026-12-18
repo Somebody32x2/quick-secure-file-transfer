@@ -4,7 +4,7 @@
  * The session layer above this does not care whether bytes are flowing over a
  * direct data channel or bouncing off the server, because the payload is
  * encrypted identically either way. This module's whole job is to hide that
- * difference and to apply backpressure so a fast sender cannot pile up a 2 GB
+ * difference and to apply backpressure so a fast sender cannot pile up a 5 GB
  * file in anyone's memory.
  */
 

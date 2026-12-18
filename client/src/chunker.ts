@@ -1,6 +1,6 @@
 /**
  * Turning a File into evenly sized plaintext chunks, without ever holding the
- * whole thing in memory. At 2 GB that constraint is the whole ballgame.
+ * whole thing in memory. At 5 GB that constraint is the whole ballgame.
  */
 
 /** Read a File as a stream, with a slice-based fallback for older mobile Safari. */
@@ -108,7 +108,7 @@ export function countBytes(
  * The receive path decrypts chunks and feeds them toward a sink, possibly via
  * gzip. Without backpressure a fast network plus a slow destination (a phone
  * writing to slow storage) grows an unbounded queue - exactly the failure that
- * bites at 2 GB and never shows up in a small test. `push` resolves only once
+ * bites at 5 GB and never shows up in a small test. `push` resolves only once
  * the consumer is ready for more, so the whole receive loop, and with it the
  * flow-control credits sent back to the sender, is paced by the sink.
  */

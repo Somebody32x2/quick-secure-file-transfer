@@ -17,7 +17,7 @@ import { ChunkOpener, ChunkSealer, sealedTotalLength } from '../crypto/stream.js
 import { deriveMaster } from '../crypto/kdf.js';
 import { preferredSuite, TAG_LEN } from '../crypto/aead.js';
 import {
-  decodeHeader, DEFAULT_CHUNK_SIZE, HEADER_LEN, MAX_FILE_BYTES, META_BLOCK_LEN,
+  decodeHeader, DEFAULT_CHUNK_SIZE, HEADER_LEN, MAX_STORED_BYTES, META_BLOCK_LEN,
   type FileMeta,
 } from '../crypto/format.js';
 import { compress as gzip, compressionAvailable, decompress } from '../compress.js';
@@ -51,11 +51,11 @@ export interface StoredSendResult {
 
 export async function storedSend(options: StoredSendOptions): Promise<StoredSendResult> {
   const { source, passphrase, onEvent, abort } = options;
-  if (source.size > MAX_FILE_BYTES) {
+  if (source.size > MAX_STORED_BYTES) {
     throw new Error(
       source.bundled
-        ? 'Those files add up to more than the 2 GB limit'
-        : 'That file is larger than the 2 GB limit',
+        ? 'Those files add up to more than the 1 GB that can be left on the server; send them live instead'
+        : 'That file is larger than the 1 GB that can be left on the server; send it live instead',
     );
   }
 

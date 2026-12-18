@@ -35,7 +35,13 @@ export const DEFAULT_CHUNK_SIZE = 1024 * 1024;
 export const MAX_CHUNK_SIZE = 8 * 1024 * 1024;
 
 /** Hard ceiling on plaintext size, per the product requirement. */
-export const MAX_FILE_BYTES = 2 * 1024 * 1024 * 1024;
+export const MAX_FILE_BYTES = 5 * 1024 * 1024 * 1024;
+
+/**
+ * Ceiling for "Leave on server". The server holds these on its own disk, so
+ * they are capped far lower than a live transfer, which it never stores.
+ */
+export const MAX_STORED_BYTES = 1024 * 1024 * 1024;
 
 export interface Header {
   version: number;

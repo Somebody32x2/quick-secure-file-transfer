@@ -327,6 +327,29 @@ test('retention is capped at 48 hours however long the sender asks for', async (
   assert.ok(ticket.expiresAt <= maxAllowed, `expiry ${ticket.expiresAt} exceeds the 48h cap`);
 });
 
+test('leaving a file on the server is capped at 1 GB', async () => {
+  const GIB = 1024 * 1024 * 1024;
+  const reserve = (declaredSize: number) => fetch(`${API}/store/init`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ttlSeconds: 600, maxReads: 1, declaredSize }),
+  });
+
+  // Well within the 5 GB a live transfer may carry, but not something to store.
+  const over = await reserve(1.5 * GIB);
+  assert.equal(over.status, 413);
+
+  // 1 GB of plaintext plus its container overhead still fits.
+  const within = await reserve(GIB + 1024 * 1024);
+  assert.equal(within.status, 201);
+  const ticket = await within.json();
+  await fetch(`${API}/store/${ticket.id}/revoke`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-upload-token': ticket.token },
+    body: '{}',
+  });
+});
+
 test('an upload token is required to write or finalise', async () => {
   const ticket = await (await fetch(`${API}/store/init`, {
     method: 'POST',

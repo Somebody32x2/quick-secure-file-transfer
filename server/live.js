@@ -13,7 +13,7 @@
  * permission to send N more frames. Those credits travel *inside* the encrypted
  * frames, so this server can neither read nor forge them - it only ever sees
  * opaque bytes. The effect is that in-flight memory here stays at a handful of
- * frames rather than a 2 GB file, which is the whole point.
+ * frames rather than a 5 GB file, which is the whole point.
  */
 
 import { config } from './config.js';

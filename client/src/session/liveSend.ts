@@ -43,8 +43,8 @@ export async function liveSend(options: LiveSendOptions): Promise<void> {
   if (source.size > MAX_FILE_BYTES) {
     throw new Error(
       source.bundled
-        ? 'Those files add up to more than the 2 GB limit'
-        : 'That file is larger than the 2 GB limit',
+        ? 'Those files add up to more than the 5 GB limit'
+        : 'That file is larger than the 5 GB limit',
     );
   }
 

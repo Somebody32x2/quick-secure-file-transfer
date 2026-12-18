@@ -13,7 +13,7 @@ import { initPwa, onPwaChange } from './pwa.js';
 import { BASE } from './config.js';
 import { TransferScreen } from './ui/transferScreen.js';
 import { caps } from './crypto/env.js';
-import { MAX_FILE_BYTES } from './crypto/format.js';
+import { MAX_FILE_BYTES, MAX_STORED_BYTES } from './crypto/format.js';
 import { compressionAvailable } from './compress.js';
 import { selectionLooksCompressible, selectionSize, sourceFor } from './source.js';
 import { formatBytes } from './util/bytes.js';
@@ -111,7 +111,7 @@ function filePicker(onPick: (files: File[]) => void): HTMLElement {
       : `${files.length} files`;
 
   const detail = files.length === 0
-    ? 'Up to 2 GB total. Tap to browse, or drop files here.'
+    ? 'Up to 5 GB total. Tap to browse, or drop files here.'
     : files.length === 1
       ? formatBytes(total)
       : `${formatBytes(total)} — sent as one zip`;
@@ -189,6 +189,9 @@ function renderSend(): void {
   const totalBytes = selectionSize(sendState.files);
   const hasFiles = sendState.files.length > 0;
   const oversize = totalBytes > MAX_FILE_BYTES;
+  // Only "Leave on server" is held to the smaller cap; live never stores anything.
+  const tooLargeToStore = sendState.method === 'stored' && totalBytes > MAX_STORED_BYTES;
+  const blocked = oversize || tooLargeToStore;
 
   const methodSwitch = el('div', { class: 'switch', role: 'group', 'aria-label': 'Transfer method' },
     el('button', {
@@ -204,7 +207,7 @@ function renderSend(): void {
   const start = el('button', {
     class: 'button',
     text: sendState.method === 'live' ? 'Get a code and wait' : 'Encrypt and upload',
-    disabled: !hasFiles || !sendState.passphrase || oversize,
+    disabled: !hasFiles || !sendState.passphrase || blocked,
     onclick: () => startSend(),
   });
 
@@ -249,13 +252,13 @@ function renderSend(): void {
       oversize && notice(
         'bad',
         sendState.files.length > 1 ? 'Those files are too large' : 'File is too large',
-        `That comes to ${formatBytes(totalBytes)}. The limit is 2 GB.`,
+        `That comes to ${formatBytes(totalBytes)}. The limit is 5 GB.`,
       ),
       passphraseField({
         value: sendState.passphrase,
         onChange: (value) => {
           sendState.passphrase = value;
-          start.disabled = !hasFiles || !value || oversize;
+          start.disabled = !hasFiles || !value || blocked;
         },
       }),
     ),
@@ -265,7 +268,12 @@ function renderSend(): void {
       methodSwitch,
       el('p', { class: 'hint', text: sendState.method === 'live'
         ? 'Both devices stay open. QSFT tries a direct connection first and falls back to an encrypted relay. Nothing is ever stored.'
-        : 'Upload now, collect later. The encrypted file waits on the server until it expires or is collected.' }),
+        : 'Upload now, collect later. The encrypted file waits on the server until it expires or is collected. Up to 1 GB.' }),
+      tooLargeToStore && !oversize && notice(
+        'bad',
+        'Too large to leave on the server',
+        `That comes to ${formatBytes(totalBytes)}. Leave on server takes up to 1 GB; send it live instead.`,
+      ),
       sendState.method === 'stored' && storedOptions,
       compressionAvailable() && el('label', { class: 'check', style: 'margin-top:.75rem' },
         el('input', {

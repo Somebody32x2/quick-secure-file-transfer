@@ -18,8 +18,12 @@ export const config = {
   publicDir: path.join(root, 'dist', 'public'),
   dataDir: process.env.DATA_DIR ?? path.join(root, 'data'),
 
-  /** Product ceiling: 2 GB plaintext, plus room for container overhead. */
-  maxFileBytes: int(process.env.MAX_FILE_BYTES, 2 * GIB + 64 * 1024 * 1024),
+  /**
+   * Largest blob "Leave on server" accepts: 1 GB plaintext, plus room for
+   * container overhead. Live transfers go up to 5 GB but are never stored, so
+   * this is the only size ceiling the server enforces.
+   */
+  maxStoredBytes: int(process.env.MAX_STORED_BYTES, 1 * GIB + 64 * 1024 * 1024),
   /** Largest single upload part the server will accept into memory at once. */
   maxPartBytes: int(process.env.MAX_PART_BYTES, 8 * 1024 * 1024),
   /** Total bytes at rest before new uploads are refused. */

@@ -4,7 +4,7 @@
  * Suite 1 - XChaCha20-Poly1305, pure JS. Works everywhere including non-secure
  *           origins. ~80 MB/s. This is the universal baseline.
  * Suite 2 - AES-256-GCM. Uses WebCrypto when the host grants it (hardware
- *           accelerated, ~1 GB/s, which is what makes 2 GB files pleasant), and
+ *           accelerated, ~1 GB/s, which is what makes 5 GB files pleasant), and
  *           falls back to a pure-JS implementation for *decryption* so a
  *           receiver on a non-secure origin can still open a blob produced by a
  *           sender that had WebCrypto.

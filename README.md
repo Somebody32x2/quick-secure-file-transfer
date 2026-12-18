@@ -56,7 +56,7 @@ multi-file send is still one transfer, one code, and one "decrypted and
 verified" result covering the whole set. The receiver opens the bundle rather
 than dropping a zip in the downloads folder: it lists what arrived and offers
 each file individually, or the whole archive. The listing is read from the
-archive's tail, and each file is sliced out on demand, so browsing a 2 GB bundle
+archive's tail, and each file is sliced out on demand, so browsing a 5 GB bundle
 does not pull it into memory. Entries are stored uncompressed
 because the pipeline already gzips and encrypts the archive — compressing twice
 would just burn CPU on a phone. Colliding names are made unique rather than
@@ -82,8 +82,11 @@ sender also waits for the receiver to confirm it is attached to the link before
 sending anything, because relay frames are not buffered anywhere and a frame
 sent too early is simply lost.
 
-**Leave on server** — upload now, collect later. The encrypted blob waits under
-its code until whichever limit comes first:
+A transfer can be up to 5 GB — one file, or a selection adding up to that.
+
+**Leave on server** — upload now, collect later, up to 1 GB. Anything larger
+has to go live, since the server never stores it. The encrypted blob waits
+under its code until whichever limit comes first:
 
 - a deadline, capped at 48 hours and settable as low as an hour
 - a read budget, down to a single read — collect it once and it is deleted
@@ -260,7 +263,7 @@ All optional, all environment variables.
 | `MAX_TTL_SECONDS` | `172800` | hard retention cap (48h) |
 | `DEFAULT_TTL_SECONDS` | `86400` | default retention |
 | `STORAGE_QUOTA_BYTES` | `20 GiB` | refuse uploads past this |
-| `MAX_FILE_BYTES` | `2 GiB` + slack | per-file ceiling |
+| `MAX_STORED_BYTES` | `1 GiB` + slack | largest blob "Leave on server" accepts; live transfers (up to 5 GB) are never stored |
 | `CODE_ATTEMPTS_PER_IP` | `20` | code lookups per window |
 | `CODE_ATTEMPT_WINDOW_MS` | `600000` | that window |
 | `CODE_MAX_FAILURES_PER_CODE` | `10` | misses before an *unallocated* code is parked |

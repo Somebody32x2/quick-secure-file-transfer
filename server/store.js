@@ -219,8 +219,8 @@ export async function createUpload({ ttlSeconds, maxReads, declaredSize, ownerIp
   const reads = Math.min(Math.max(Number(maxReads) || 1, 1), config.maxReadsLimit);
   const size = Number(declaredSize) || 0;
 
-  if (size > config.maxFileBytes) {
-    throw httpError(413, 'That file exceeds the 2 GB limit');
+  if (size > config.maxStoredBytes) {
+    throw httpError(413, 'That is too large to leave on the server (1 GB limit); send it live instead');
   }
   if (bytesOnDisk + size > config.storageQuotaBytes) {
     throw httpError(507, 'Server storage is full; try a live transfer instead');
@@ -336,7 +336,7 @@ async function appendPartLocked(record, index, buffer) {
   if (index !== record.nextIndex) {
     throw httpError(409, `Out-of-order part: expected ${record.nextIndex}, got ${index}`);
   }
-  if (record.size + buffer.length > config.maxFileBytes) {
+  if (record.size + buffer.length > config.maxStoredBytes) {
     await destroy(record, 'oversize');
     throw httpError(413, 'Upload exceeds the maximum size');
   }

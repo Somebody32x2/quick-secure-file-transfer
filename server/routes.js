@@ -47,7 +47,7 @@ export function createRouter() {
   /** Limits the client needs to know before it starts sealing bytes. */
   router.get('/config', (_req, res) => {
     res.json({
-      maxFileBytes: config.maxFileBytes,
+      maxStoredBytes: config.maxStoredBytes,
       maxPartBytes: config.maxPartBytes,
       maxTtlSeconds: config.maxTtlSeconds,
       defaultTtlSeconds: config.defaultTtlSeconds,

@@ -19,7 +19,7 @@ import {
 import { ARGON2_DEFAULTS, deriveMaster, LABEL_FILE_KEY, SALT_LEN, subkey, type KdfParams } from './kdf.js';
 import { randomBytes } from './env.js';
 
-/** u32 counter space; at 1 MiB chunks that is 4 PiB, far beyond our 2 GB cap. */
+/** u32 counter space; at 1 MiB chunks that is 4 PiB, far beyond our 5 GB cap. */
 const MAX_COUNTER = 0xffffffff;
 
 export interface SealerOptions {

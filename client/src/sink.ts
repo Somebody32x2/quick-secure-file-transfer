@@ -1,7 +1,7 @@
 /**
  * Where decrypted bytes land.
  *
- * At 2 GB the naive approach - accumulate everything in a Uint8Array - is fatal
+ * At 5 GB the naive approach - accumulate everything in a Uint8Array - is fatal
  * on a phone. Two strategies, in order of preference:
  *
  *   1. File System Access API: stream straight to a file the user picked. Flat
@@ -109,7 +109,7 @@ export function createBlobSink(): FileSink {
 
 /**
  * Trigger a browser download for a completed Blob sink. Revokes the object URL
- * afterwards so a 2 GB blob is not pinned in memory for the life of the tab.
+ * afterwards so a 5 GB blob is not pinned in memory for the life of the tab.
  *
  * The URL is minted here, per call, from the Blob - and never reused. Handing
  * the same URL to a button that stays on screen meant the second click, more

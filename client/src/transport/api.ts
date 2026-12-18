@@ -4,7 +4,7 @@ import { api } from '../config.js';
 import type { IceServerConfig } from './p2p.js';
 
 export interface ServerConfig {
-  maxFileBytes: number;
+  maxStoredBytes: number;
   maxPartBytes: number;
   maxTtlSeconds: number;
   defaultTtlSeconds: number;
